@@ -22,5 +22,8 @@ data class VendorEntity(
     val passwordHash: String,
 
     // Stores whether the vendor account is currently active
-    val isActive: Boolean = true
+    val isActive: Boolean = true,
+
+    // Stores whether the business is currently open
+    val isOpen: Boolean = true
 )

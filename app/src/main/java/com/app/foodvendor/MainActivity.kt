@@ -27,11 +27,10 @@ import com.app.foodvendor.domain.model.SessionState
 import com.app.foodvendor.presentation.auth.AuthScreen
 import com.app.foodvendor.presentation.auth.SplashScreen
 
-// Imports dashboard
-import com.app.foodvendor.presentation.dashboard.DashboardScreen
 
 // Imports application theme
 import com.app.foodvendor.core.ui.theme.FoodVendorTheme
+import com.app.foodvendor.presentation.VendorMainScreen
 
 // Tells Hilt to inject dependencies into this Activity
 @AndroidEntryPoint
@@ -71,7 +70,7 @@ class MainActivity : ComponentActivity() {
 
                     // Displays Dashboard when logged in
                     is SessionState.LoggedIn -> {
-                        DashboardScreen(
+                        VendorMainScreen(
                             session = state,
                             onLogout = viewModel::logout
                         )

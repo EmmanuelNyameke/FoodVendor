@@ -3,21 +3,36 @@ package com.app.foodvendor.presentation.auth
 
 
 // Imports Arrangement for positioning elements vertically.
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 
 // Imports Column for arranging UI elements vertically.
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 
 // Imports fillMaxSize so the screen can occupy the entire screen.
 import androidx.compose.foundation.layout.fillMaxSize
 
 // Imports fillMaxWidth so components can use the available width.
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 
 // Imports padding for adding space around UI components.
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 
 // Imports the collection of Material icons.
 import androidx.compose.material.icons.Icons
@@ -70,12 +85,33 @@ import androidx.compose.ui.unit.dp
 
 // Imports KeyboardOptions for configuring the keyboard.
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 
 // Imports KeyboardType for selecting the appropriate keyboard.
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 
 // Imports the current Hilt Compose ViewModel function.
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.app.foodvendor.core.ui.theme.FoodDarkGreen
+import com.app.foodvendor.core.ui.theme.FoodGreen
+import com.app.foodvendor.core.ui.theme.FoodLightGreen
 
 // Marks this function as a Jetpack Compose UI function.
 @Composable
@@ -107,250 +143,227 @@ fun LoginScreen(
     // Collects the current login error.
     val loginError by viewModel.loginError.collectAsState()
 
-    // Column places the UI elements vertically.
-    Column(
+    // Focus / Scroll helpers
+    val focusManager = LocalFocusManager.current
+    val passwordFocus = remember { FocusRequester() }
+    val scrollState = rememberScrollState()
 
-        // Makes the Column occupy the entire available screen.
+    // Root gradient background
+    Box(
         modifier = Modifier
             .fillMaxSize()
-
-            // Adds 24dp of space around the screen content.
-            .padding(24.dp),
-
-        // Places the content in the vertical center of the screen.
-        verticalArrangement = Arrangement.Center
-
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(FoodLightGreen, MaterialTheme.colorScheme.background)
+                )
+            )
     ) {
-        // Displays the application name.
-        Text(
-
-            // Text displayed to the user.
-            text = "Food Vendor",
-
-            // Uses the large headline typography from the app theme.
-            style = MaterialTheme.typography.headlineLarge,
-
-            // Uses the application's green primary color.
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        // Displays the login heading.
-        Text(
-
-            // Text displayed to the user.
-            text = "Vendor Login",
-
-            // Uses the medium headline typography.
-            style = MaterialTheme.typography.headlineMedium,
-
-            // Adds 8dp of space above the heading.
-            modifier = Modifier.padding(top = 8.dp)
-        )
-
-        // Displays information explaining the purpose of the screen.
-        Text(
-
-            // Description shown below the heading.
-            text = "Log in to manage your restaurant.",
-
-            // Uses normal body typography.
-            style = MaterialTheme.typography.bodyLarge,
-
-            // Adds space above the description.
-            modifier = Modifier.padding(top = 8.dp)
-        )
-
-        // Creates the email input field.
-        OutlinedTextField(
-
-            // Displays the current email from the ViewModel.
-            value = email,
-
-            // Sends every email change back to the ViewModel.
-            onValueChange = viewModel::onEmailChange,
-
-            // Displays "Email" as the field label.
-            label = {
-
-                // Displays the label text.
-                Text("Email")
-            },
-
-            // Keeps the email on one line.
-            singleLine = true,
-
-            // Tells Android that this field contains an email address.
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Email
-            ),
-
-            // Makes the email field use the full available width.
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxSize()
+                .imePadding()
+                .verticalScroll(scrollState)
+                .padding(horizontal = 24.dp, vertical = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            // Branded logo badge
+            Box(
+                modifier = Modifier
+                    .size(84.dp)
+                    .clip(CircleShape)
+                    .background(
+                        brush = Brush.linearGradient(
+                            colors = listOf(FoodGreen, FoodDarkGreen)
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Restaurant,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(44.dp)
+                )
+            }
 
-                // Adds 24dp of space above the email field.
-                .padding(top = 24.dp)
-        )
+            Spacer(Modifier.height(20.dp))
 
-        // Creates the password input field.
-        OutlinedTextField(
-
-            // Displays the current password from the ViewModel.
-            value = password,
-
-            // Sends every password change back to the ViewModel.
-            onValueChange = viewModel::onPasswordChange,
-
-            // Displays "Password" as the field label.
-            label = {
-
-                // Displays the password label.
-                Text("Password")
-            },
-
-            // Keeps the password on one line.
-            singleLine = true,
-
-            // Determines whether the password is hidden or visible.
-            visualTransformation = if (passwordVisible) {
-
-                // Shows the actual password characters.
-                VisualTransformation.None
-
-            } else {
-
-                // Replaces password characters with dots.
-                PasswordVisualTransformation()
-            },
-
-
-            // Creates the eye button on the right side of the password field.
-            trailingIcon = {
-
-                // Creates a clickable icon button.
-                IconButton(
-
-                    // Calls the ViewModel when the user taps the eye icon.
-                    onClick = viewModel::togglePasswordVisibility
-
-                ) {
-
-                    // Displays the correct icon based on password visibility.
-                    Icon(
-                        imageVector = if (passwordVisible) {
-
-                            // Eye icon.
-                            Icons.Default.Visibility
-
-                        } else {
-
-                            // Crossed-out eye icon.
-                            Icons.Default.VisibilityOff
-                        },
-
-                        // Provides an accessibility description.
-                        // TalkBack can read this description to the user.
-                        contentDescription = if (passwordVisible) {
-
-                            // Description when password is visible.
-                            "Hide password"
-
-                        } else {
-
-                            // Description when password is hidden.
-                            "Show password"
-                        }
-                    )
-                }
-            },
-
-            // Makes the password field use the full available width.
-            modifier = Modifier
-                .fillMaxWidth()
-
-                // Adds 16dp of space above the password field.
-                .padding(top = 16.dp)
-        )
-
-        // Only displays the error when loginError is not null.
-        if (loginError != null) {
-
-            // Displays the login error.
+            // Headline
             Text(
+                text = "Welcome back",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center
+            )
 
-                // Displays the error message.
-                text = loginError ?: "",
+            Spacer(Modifier.height(6.dp))
 
-                // Uses Material 3's error color.
-                color = MaterialTheme.colorScheme.error,
-
-                // Uses normal body typography.
+            Text(
+                text = "Log in to manage your restaurant",
                 style = MaterialTheme.typography.bodyMedium,
-
-                // Adds 8dp of space above the error.
-                modifier = Modifier.padding(top = 8.dp)
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                textAlign = TextAlign.Center
             )
-        }
 
-        // Creates the login button.
-        Button(
+            Spacer(Modifier.height(32.dp))
 
-            // Calls the ViewModel's login function when clicked.
-            onClick = viewModel::login,
+            // Form card
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 2.dp,
+                shadowElevation = 6.dp
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    // Email Field
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = viewModel:: onEmailChange,
+                        label = { Text("Email") },
+                        leadingIcon = {
+                            Icon(Icons.Filled.Email, contentDescription = null)
+                        },
+                        singleLine = true,
+                        enabled = !isLoggingIn,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Email,
+                            imeAction = ImeAction.Next
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { passwordFocus.requestFocus() }
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
 
-            // Disables the button while login is running.
-            enabled = !isLoggingIn,
+                    Spacer(Modifier.height(16.dp))
 
-            // Makes the button use the full available width.
-            modifier = Modifier
-                .fillMaxWidth()
+                    // Password Field
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = viewModel::onPasswordChange,
+                        label = { Text("Password") },
+                        leadingIcon = {
+                            Icon(Icons.Filled.Lock, contentDescription = null)
+                        },
+                        singleLine = true,
+                        enabled = !isLoggingIn,
+                        visualTransformation = if (passwordVisible) {
+                            VisualTransformation.None
+                        } else {
+                            PasswordVisualTransformation()
+                        },
+                        trailingIcon = {
+                            IconButton(onClick = viewModel::togglePasswordVisibility) {
+                                Icon(
+                                    imageVector = if (passwordVisible) {
+                                        Icons.Filled.Visibility
+                                    } else {
+                                        Icons.Filled.VisibilityOff
+                                    },
+                                    contentDescription = if (passwordVisible) {
+                                        "Hide password"
+                                    } else {
+                                        "Show password"
+                                    }
+                                )
+                            }
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                focusManager.clearFocus()
+                                viewModel.login()
+                            }
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(passwordFocus)
+                    )
 
-                // Adds 24dp of space above the button.
-                .padding(top = 24.dp)
+                    // Animated error message
+                    AnimatedVisibility(
+                        visible = loginError != null,
+                        enter = fadeIn() + slideInVertically { -it / 2 },
+                        exit = fadeOut()
+                    ) {
+                        Text(
+                            text = loginError.orEmpty(),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 12.dp)
+                        )
+                    }
 
-        ) {
+                    Spacer(Modifier.height(20.dp))
 
-            // Displays text inside the button.
-            Text(
+                    // Primary login button
+                    Button(
+                        onClick = {
+                            focusManager.clearFocus()
+                            viewModel.login()
+                        },
+                        enabled = !isLoggingIn && email.isNotBlank() && password.isNotBlank(),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                    ) {
+                        if (isLoggingIn) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
 
-                // Changes the text while login is running.
-                text = if (isLoggingIn) {
-
-                    // Text displayed during login.
-                    "Logging in..."
-
-                } else {
-
-                    // Normal button text.
-                    "Log in"
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                text = "Logging in...",
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        } else {
+                            Text(
+                                text = "Log in",
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 16.sp
+                            )
+                        }
+                    }
                 }
-            )
-        }
+            }
 
-        // Row containing the signup link
-        Row(
-            // Centers the row horizontally
-            horizontalArrangement = Arrangement.Center,
-            // Makes the row full width
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
-        ) {
-            // Displays the first part of the message
-            Text(
-                text = "Don't have an account? "
-            )
-            // Displays the clickable login text
-            Text(
-                // Text displayed to the user
-                text = "Sign up",
-                // Uses the primary application color
-                color = MaterialTheme.colorScheme.primary,
+            Spacer(Modifier.height(24.dp))
 
-                // Makes the text clickable
-                modifier = Modifier.clickable {
-                    // Calls the navigation callback
-                    onSignUpClick()
-                }
-            )
+            // Signup link
+            Row(
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Don't have an account?",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = "Sign up",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = FoodGreen,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable { onSignUpClick() }
+                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                )
+            }
         }
     }
 }

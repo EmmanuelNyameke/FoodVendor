@@ -146,6 +146,9 @@ dependencies {
 
     implementation(libs.androidx.work.runtime.ktx)
 
+    // Coil
+    implementation(libs.coil.compose)
+
 
     // =========================================================
     // UNIT TESTING

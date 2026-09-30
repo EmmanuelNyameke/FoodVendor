@@ -52,6 +52,8 @@ private val LightColorScheme = lightColorScheme(
     // Surface background.
     surface = FoodWhite,
 
+    surfaceVariant = FoodLightGreen,
+
     // Text placed on primary.
     onPrimary = FoodWhite,
 
@@ -67,6 +69,8 @@ private val LightColorScheme = lightColorScheme(
     // Surface text.
     onSurface = FoodBlack,
 
+    onSurfaceVariant = FoodDarkGreen,
+
     // Error color.
     error = FoodError
 )
@@ -80,7 +84,7 @@ private val LightColorScheme = lightColorScheme(
 private val DarkColorScheme = darkColorScheme(
 
     // Main dark-theme green.
-    primary = FoodGreen,
+    primary = FoodGreenLight,
 
     // Secondary green.
     secondary = FoodLightGreen,
@@ -93,6 +97,8 @@ private val DarkColorScheme = darkColorScheme(
 
     // Dark surface.
     surface = ColorDarkSurface,
+
+    surfaceVariant = Color(0xFF163A22),
 
     // Text on green.
     onPrimary = FoodWhite,
@@ -108,6 +114,8 @@ private val DarkColorScheme = darkColorScheme(
 
     // Surface text.
     onSurface = FoodWhite,
+
+    onSurfaceVariant = FoodLightGreen,
 
     // Error color.
     error = FoodError

@@ -1,7 +1,11 @@
 package com.app.foodvendor.presentation.auth
 
 // Allows us to arrange UI elements vertically
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.background
 
 // Allows us to arrange UI elements horizontally
 import androidx.compose.foundation.layout.Row
@@ -47,6 +51,17 @@ import androidx.compose.material3.Text
 
 // Imports clickable text functionality
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 
 // Imports Compose state collection
 import androidx.compose.runtime.Composable
@@ -63,6 +78,24 @@ import androidx.compose.ui.unit.dp
 
 // Imports keyboard configuration
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 
 // Imports keyboard types
 import androidx.compose.ui.text.input.KeyboardType
@@ -72,9 +105,14 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 
 // Shows password characters normally
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 
 // Gets the ViewModel from Hilt
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.app.foodvendor.core.ui.theme.FoodDarkGreen
+import com.app.foodvendor.core.ui.theme.FoodGreen
+import com.app.foodvendor.core.ui.theme.FoodLightGreen
 
 // Marks this function as a Compose UI function
 @Composable
@@ -109,236 +147,329 @@ fun SignUpScreen(
     // Gets current registration error
     val signUpError by viewModel.signUpError.collectAsState()
 
-    // Places all registration components vertically
-    Column(
-        // Makes the screen occupy the entire available space
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        // Places the registration form in the center
-        verticalArrangement = Arrangement.Center
+    // Focus helpers
+    val focusManager = LocalFocusManager.current
+    val emailFocus = remember { FocusRequester() }
+    val passwordFocus = remember { FocusRequester() }
+    val confirmFocus = remember { FocusRequester() }
+    val scrollState = rememberScrollState()
+
+    // Password match state - only show once the user starts typing confirm
+    val passwordsMatch = confirmPassword.isNotEmpty() && password == confirmPassword
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(FoodLightGreen, MaterialTheme.colorScheme.background)
+                )
+            )
     ) {
-        // Displays the application name
-        Text(
-            text = "Food Vendor",
-            // Uses the large headline style
-            style = MaterialTheme.typography.headlineLarge,
-            // Uses the application's primary green color
-            color = MaterialTheme.colorScheme.primary
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .imePadding()
+                .verticalScroll(scrollState)
+                .padding(horizontal = 24.dp, vertical = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            // Branded logo badge
+            Box(
+                modifier = Modifier
+                    .size(84.dp)
+                    .clip(CircleShape)
+                    .background(
+                        brush = Brush.linearGradient(
+                            colors = listOf(FoodGreen, FoodDarkGreen)
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Restaurant,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(44.dp)
+                )
+            }
 
-        // Displays the registration heading
-        Text(
-            text = "Create Your Account",
-            // Uses the medium headline style
-            style = MaterialTheme.typography.headlineMedium,
+            Spacer(Modifier.height(20.dp))
 
-            // Adds space above the heading
-            modifier = Modifier.padding(top = 8.dp)
-        )
-
-        // Displays an explanation below the heading
-        Text(
-            text = "Create an account to manage your restaurant.",
-            // Uses normal body text
-            style = MaterialTheme.typography.bodyLarge,
-            // Adds space above the description
-            modifier = Modifier.padding(top = 8.dp)
-        )
-
-        // Business name field
-        OutlinedTextField(
-            // Displays the current business name
-            value = businessName,
-            // Sends changes to the ViewModel
-            onValueChange = viewModel::onBusinessNameChange,
-            // Displays the field label
-            label = {
-                Text("Business Name")
-            },
-            // Keeps the field on one line
-            singleLine = true,
-            // Uses the entire available width
-            modifier = Modifier.fillMaxWidth().padding(top = 24.dp)
-        )
-        // Email field
-        OutlinedTextField(
-            // Displays the current email
-            value = email,
-            // Sends changes to the ViewModel
-            onValueChange = viewModel::onSignUpEmailChange,
-            // Displays the field label
-            label = {
-                Text("Email")
-            },
-            // Keeps the field on one line
-            singleLine = true,
-            // Shows an email keyboard
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-
-            // Uses the available width
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
-        )
-
-        // Password field
-        OutlinedTextField(
-            // Displays the current password
-            value = password,
-            // Sends password changes to the ViewModel
-            onValueChange = viewModel::onSignUpPasswordChange,
-
-            // Displays the field label
-            label = {
-                Text("Password")
-            },
-            // Keeps the field on one line
-            singleLine = true,
-
-            // Hides or shows the password
-            visualTransformation = if (passwordVisible) {
-                // Shows the password
-                VisualTransformation.None
-            } else {
-                // Hides the password
-                PasswordVisualTransformation()
-            },
-
-            // Creates the eye button
-            trailingIcon = {
-                // Makes the eye clickable
-                IconButton(
-                    onClick = viewModel::toggleSignUpPasswordVisibility
-                ) {
-                    // Displays the appropriate eye icon
-                    Icon(
-                        // Chooses the icon based on visibility
-                        imageVector = if (passwordVisible) {
-                            Icons.Default.Visibility
-                        } else {
-                            Icons.Default.VisibilityOff
-                        },
-
-                        // Accessibility description
-                        contentDescription = if (passwordVisible) {
-                            "Hide password"
-                        } else {
-                            "Show password"
-                        }
-                    )
-                }
-            },
-
-            // Uses the available width
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
-        )
-
-        // Confirm password field
-        OutlinedTextField(
-            // Displays the confirmation password
-            value = confirmPassword,
-            // Sends changes to the ViewModel
-            onValueChange = viewModel::onConfirmPasswordChange,
-            // Displays the field label
-            label = {
-                Text("Confirm password")
-            },
-            // Keeps the field on one line
-            singleLine = true,
-
-            // Hides or shows the confirmation password
-            visualTransformation = if (confirmPasswordVisible) {
-                // Shows the password
-                VisualTransformation.None
-            } else {
-                // Hides the password
-                PasswordVisualTransformation()
-            },
-
-            // Creates the visibility button
-            trailingIcon = {
-                // Makes the icon clickable
-                IconButton(
-                    onClick = viewModel::toggleConfirmPasswordVisibility
-                ) {
-                    // Displays the appropriate icon
-                    Icon(
-                        // Chooses the icon based on visibility
-                        imageVector = if (confirmPasswordVisible) {
-                            Icons.Default.Visibility
-                        } else {
-                            Icons.Default.VisibilityOff
-                        },
-
-                        // Accessibility description
-                        contentDescription = if (confirmPasswordVisible) {
-                            "Hide password"
-                        } else {
-                            "Show password"
-                        }
-                    )
-                }
-            },
-
-            // Uses the available width
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
-        )
-
-        // Displays an error when registration fails
-        if (signUpError != null) {
-            // Displays the error message
+            // Headline
             Text(
-                // Gets the error from the ViewModel
-                text = signUpError ?: "",
-                // Uses material's error color
-                color = MaterialTheme.colorScheme.error,
-                // Uses normal body typography
+                text = "Create your account",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(Modifier.height(6.dp))
+
+            Text(
+                text = "Start managing your restaurant in minutes",
                 style = MaterialTheme.typography.bodyMedium,
-                // Adds space above the error
-                modifier = Modifier.padding(top = 8.dp)
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                textAlign = TextAlign.Center
             )
-        }
 
-        // Registration button
-        Button(
-            // Calls the existing registration function
-            onClick = viewModel::register,
-            // Prevents multiple registrations at once
-            enabled = !isSigningUp,
-            // Makes the button full width
-            modifier = Modifier.fillMaxWidth().padding(top = 24.dp)
-        ) {
-            // Displays the appropriate button text
-            Text(
-                text = if (isSigningUp) {
-                    "Creating account..."
-                } else {
-                    "Create account"
+            Spacer(Modifier.height(32.dp))
+
+            // Form card
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 2.dp,
+                shadowElevation = 6.dp
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    // Business name
+                    OutlinedTextField(
+                        value = businessName,
+                        onValueChange = viewModel::onBusinessNameChange,
+                        label = { Text("Business name") },
+                        leadingIcon = {
+                            Icon(Icons.Filled.Storefront, contentDescription = null)
+                        },
+                        singleLine = true,
+                        enabled = !isSigningUp,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Text,
+                            imeAction = ImeAction.Next
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { emailFocus.requestFocus() }
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(Modifier.height(16.dp))
+
+                    // Email
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = viewModel::onSignUpEmailChange,
+                        label = { Text("Email") },
+                        leadingIcon = {Icon(Icons.Filled.Email, contentDescription = null)},
+                        singleLine = true,
+                        enabled = !isSigningUp,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Email,
+                            imeAction = ImeAction.Next
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { passwordFocus.requestFocus() }
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(emailFocus)
+                    )
+
+                    Spacer(Modifier.height(16.dp))
+
+                    // Password
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = viewModel::onSignUpPasswordChange,
+                        label = { Text("Password") },
+                        leadingIcon = {
+                            Icon(Icons.Filled.Lock, contentDescription = null)
+                        },
+                        singleLine = true,
+                        enabled = !isSigningUp,
+                        visualTransformation = if (passwordVisible) {
+                            VisualTransformation.None
+                        } else {
+                            PasswordVisualTransformation()
+                        },
+                        trailingIcon = {
+                            IconButton(onClick = viewModel::toggleSignUpPasswordVisibility) {
+                                Icon(
+                                    imageVector = if (passwordVisible) {
+                                        Icons.Filled.Visibility
+                                    } else {
+                                        Icons.Filled.VisibilityOff
+                                    },
+                                    contentDescription = if (passwordVisible) {
+                                        "Hide password"
+                                    } else {
+                                        "Show password"
+                                    }
+                                )
+                            }
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Next
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { confirmFocus.requestFocus() }
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(passwordFocus)
+                    )
+
+                    Spacer(Modifier.height(16.dp))
+
+                    // Confirm password
+                    OutlinedTextField(
+                        value = confirmPassword,
+                        onValueChange = viewModel::onConfirmPasswordChange,
+                        label = { Text("Confirm password") },
+                        leadingIcon = {Icon(Icons.Filled.Lock, contentDescription = null)},
+                        singleLine = true,
+                        enabled = !isSigningUp,
+                        // Green check to appear inline once passwords match
+                        trailingIcon = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (passwordsMatch) {
+                                    Icon(
+                                        imageVector = Icons.Filled.CheckCircle,
+                                        contentDescription = "Passwords match",
+                                        tint = FoodGreen,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                }
+                                IconButton(
+                                    onClick = viewModel::toggleConfirmPasswordVisibility
+                                ) {
+                                    Icon(
+                                        imageVector = if (confirmPasswordVisible) {
+                                            Icons.Filled.Visibility
+                                        } else {
+                                            Icons.Filled.VisibilityOff
+                                        },
+                                        contentDescription = if (confirmPasswordVisible) {
+                                            "Hide password"
+                                        } else {
+                                            "Show password"
+                                        }
+                                    )
+                                }
+                            }
+                        },
+                        visualTransformation = if (confirmPasswordVisible) {
+                            VisualTransformation.None
+                        } else {
+                            PasswordVisualTransformation()
+                        },
+                        isError = confirmPassword.isNotEmpty() && !passwordsMatch,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                focusManager.clearFocus()
+                                viewModel.register()
+                            }
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(confirmFocus)
+                    )
+
+                    // Inline password mismatch hint
+                    AnimatedVisibility(
+                        visible = confirmPassword.isNotEmpty() && !passwordsMatch,
+                        enter = fadeIn() + slideInVertically { -it / 2 },
+                        exit = fadeOut()
+                    ) {
+                        Text(
+                            text = "Passwords do not match",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 8.dp, start = 4.dp)
+                        )
+                    }
+
+                    // Animated sign-up error from ViewModel
+                    AnimatedVisibility(
+                        visible = signUpError != null,
+                        enter = fadeIn() + slideInVertically { -it / 2 },
+                        exit = fadeOut()
+                    ) {
+                        Text(
+                            text = signUpError.orEmpty(),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 12.dp)
+                        )
+                    }
+
+                    Spacer(Modifier.height(20.dp))
+
+                    // Create account button
+                    Button(
+                        onClick = {
+                            focusManager.clearFocus()
+                            viewModel.register()
+                        },
+                        // Only enable when the form is complete and matches
+                        enabled = !isSigningUp && businessName.isNotBlank() && email.isNotBlank() && password.isNotBlank() && passwordsMatch,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                    ) {
+                        if (isSigningUp) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                            Spacer(Modifier.width(10.dp))
+
+                            Text(
+                                text = "Creating Account...",
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        } else {
+                            Text(
+                                text = "Create Account",
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 16.sp
+                            )
+                        }
+                    }
                 }
-            )
-        }
+            }
 
-        // Row containing the login link
-        Row(
-            // Centers the row horizontally
-            horizontalArrangement = Arrangement.Center,
-            // Makes the row full width
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
-        ) {
-            // Displays the first part of the message
-            Text(
-                text = "Already have an account? "
-            )
-            // Displays the clickable login text
-            Text(
-                // Text displayed to the user
-                text = "Log in",
-                // Uses the primary application color
-                color = MaterialTheme.colorScheme.primary,
+            Spacer(Modifier.height(24.dp))
 
-                // Makes the text clickable
-                modifier = Modifier.clickable {
-                    // Calls the navigation callback
-                    onLoginClick()
-                }
-            )
+            // Login link
+            Row(
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Already have an account?",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
+                )
+
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = "Log in",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = FoodGreen,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable { onLoginClick() }
+                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                )
+            }
         }
     }
 }

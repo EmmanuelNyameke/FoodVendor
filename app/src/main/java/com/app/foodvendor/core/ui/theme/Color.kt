@@ -6,6 +6,9 @@ import androidx.compose.ui.graphics.Color
 // Main application green.
 val FoodGreen = Color(0xFF16A34A)
 
+// Lighter green for use on dark backgrounds
+val FoodGreenLight = Color(0xFF4ADE80)
+
 // Darker green for stronger emphasis.
 val FoodDarkGreen = Color(0xFF15803D)
 

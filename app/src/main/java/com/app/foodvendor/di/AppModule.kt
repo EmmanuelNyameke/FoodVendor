@@ -12,12 +12,22 @@ import com.app.foodvendor.data.local.database.VendorDao
 
 // Imports DataStore
 import com.app.foodvendor.core.datastore.SessionDataStore
+import com.app.foodvendor.data.local.database.FoodDao
+import com.app.foodvendor.data.local.database.OrderDao
+import com.app.foodvendor.data.repository.AnalyticsRepositoryImpl
 
 // Imports repository implementation
 import com.app.foodvendor.data.repository.AuthRepositoryImpl
+import com.app.foodvendor.data.repository.FoodRepositoryImpl
+import com.app.foodvendor.data.repository.OrderRepositoryImpl
+import com.app.foodvendor.data.repository.VendorRepositoryImpl
+import com.app.foodvendor.domain.repository.AnalyticsRepository
 
 // Imports repository implementation
 import com.app.foodvendor.domain.repository.AuthRepository
+import com.app.foodvendor.domain.repository.FoodRepository
+import com.app.foodvendor.domain.repository.OrderRepository
+import com.app.foodvendor.domain.repository.VendorRepository
 
 // Imports Hilt module annotations
 import dagger.Module
@@ -59,6 +69,25 @@ object AppModule {
     ): VendorDao {
         // Returns Vendor DAO
         return database.vendorDao()
+    }
+
+    // Provides the OrderDao
+    @Provides
+    fun provideOrderDao(
+        // Receives the Room database
+        database: FoodVendorDatabase
+    ): OrderDao {
+        // Returns the Order DAO
+        return database.orderDao()
+    }
+
+    // Provides the FoodDao
+    @Provides
+    fun provideFoodDao(
+        // Receives the Room database
+        database: FoodVendorDatabase
+    ): FoodDao {
+        return database.foodDao()
     }
 
     // Creates the session data store manager
@@ -117,5 +146,28 @@ object AppModule {
     ): ObserveSessionUseCase {
         // Returns the session observation use case
         return ObserveSessionUseCase(repository)
+    }
+
+    @Provides
+    fun provideAnalyticsRepository(orderDao: OrderDao): AnalyticsRepository {
+        return AnalyticsRepositoryImpl(orderDao = orderDao)
+    }
+
+    // Provides the food repository
+    @Provides
+    @Singleton
+    fun provideFoodRepository(foodDao: FoodDao) : FoodRepository {
+        return FoodRepositoryImpl(foodDao = foodDao)
+    }
+
+    // Provides the Order repository implementation
+    @Provides
+    fun provideOrderRepository(orderDao: OrderDao): OrderRepository {
+        return OrderRepositoryImpl(orderDao = orderDao)
+    }
+
+    @Provides
+    fun provideVendorRepository(vendorDao: VendorDao): VendorRepository {
+        return VendorRepositoryImpl(vendorDao = vendorDao)
     }
 }
